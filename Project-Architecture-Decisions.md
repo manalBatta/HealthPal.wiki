@@ -38,5 +38,7 @@ HealthPal uses **GitHub** for version control to manage team collaboration and t
 
 ### API Documentation
 
-For HealthPal, we use **Swagger** to document the REST API. Swagger provides **interactive, professional-quality documentation**, allowing users and developers to explore API endpoints and try requests directly in the browser. It supports the **OpenAPI specification**, ensuring that documentation stays synchronized with the code as the project evolves. Using Swagger also helps maintain clarity for reviewers and team members while giving the team an opportunity to learn a widely-used industry tool.
+For **HealthPal**, we use **Postman** to document and test the REST API. Postman provides an **interactive, user-friendly interface** that allows users and developers to explore API endpoints and send test requests directly from the browser or desktop app.
+
+While Postman does not use the OpenAPI specification by default, it supports exporting to OpenAPI format if needed. This approach ensures our API documentation remains clear, organized, and accessible for team members and reviewers. It also offers a practical introduction to one of the most widely-used tools in modern API development.
 
