@@ -112,3 +112,48 @@ The store-and-forward asynchronous messaging will be handled in the backend and 
 - Supports asynchronous communication in low-bandwidth environments.
 - Maintains full message history and delivery tracking.
 
+### Treatment Requests Workflow
+
+This document describes how doctor-generated treatment requests (notes, prescriptions, attachments) are handled for patients and donors.
+
+#### 1. Doctor Generates Treatment Request
+
+- The doctor creates a `treatment_requests` record for a patient.
+- The request can be:
+  - **Note:** Text instructions or recommendations.
+  - **Prescription:** Medicine name, dosage, frequency, duration.
+  - **Attachment Request:** Lab result, scan, or medical image required for the patient.
+- `consultation_id` is optional; the request can be linked to a consultation or independent.
+
+#### 2. Donation Process
+
+- If the patient cannot afford medicine, lab tests, or scans:
+  - Donors can view `treatment_requests` records requiring assistance.
+  - Donors provide financial or material support to help the patient fulfill the requirements.
+- Once a donor contributes, the `treatment_requests` record is marked as **donated** in the system.
+
+#### 3. Patient Actions
+
+- The patient receives financial or material support from donors.
+- The patient then:
+  - Obtains the medicine or completes the lab/scan.
+  - Uploads any required files (e.g., lab results, scans) to the system treatment_request.
+- Uploaded files are linked to the corresponding `treatment_requests` record so the doctor can continue the consultation.
+
+#### 4. Doctor Review and Continuation
+
+- The doctor reviews the uploaded files, prescriptions, or notes provided by the patient.
+- The consultation or treatment plan continues as needed, based on the outputs provided.
+
+#### 5. Archiving and Completion
+
+- After the patient fulfills the requirements (medicine taken, files uploaded, tests completed), the `treatment_requests` record is:
+  - Marked as **donated** (if supported by donors).  
+  - Marked as **taken care of**.  
+  - Archived to preserve a historical record.
+
+#### 6. Data Integrity
+
+- Each `treatment_requests` record must be linked to a valid **doctor** and **patient**.
+- Optional linkage to a consultation ensures context without restricting general-purpose use.
+- The system tracks all stages: creation, donation, patient fulfillment, doctor review, and archiving.
