@@ -40,14 +40,14 @@ For the HealthPal platform, we decided to implement a custom messaging system to
 
 how consultations are scheduled, managed, and completed between patients and doctors?
 
-## 1. Consultation Slots
+#### 1. Consultation Slots
 
 - Doctors create available slots in the system (`consultation_slots` table) with:
   - `start_datetime` and `end_datetime`
   - `is_booked` flag (default `false`)  
 - Each slot represents a potential time for a patient to book a consultation.
 
-## 2. Booking a Consultation
+#### 2. Booking a Consultation
 
 
 1. Patient views available slots for a doctor.
@@ -57,7 +57,7 @@ how consultations are scheduled, managed, and completed between patients and doc
    - Marks the slot as `is_booked = true`
    - Creates a consultation record with status `pending`.
 
-## 3. Doctor Confirmation...+63
+#### 3. Doctor Confirmation...+63
 
 - Doctor reviews pending consultations.
 
@@ -65,7 +65,7 @@ how consultations are scheduled, managed, and completed between patients and doc
   - **Confirm** the consultation → status changes to `confirmed`
   - **Cancel** the consultation → status changes to `cancelled` and slot becomes available again
 
-## 4. During Consultation
+#### 4. During Consultation
 
 - Mode of consultation is specified (`video`, `audio`, or `chat`) when booking.
 - Messages can be exchanged in real-time via the `messages` table, linking:
@@ -73,16 +73,42 @@ how consultations are scheduled, managed, and completed between patients and doc
   - `receiver_id`  
   - `consultation_id`  
 
-## 5. Completion
+#### 5. Completion
 
 - After the consultation:
   - Doctor or system marks the consultation as `completed`.
   - Notes can be added for reference.
   - The slot remains linked to the consultation for historical tracking.
 
-## 6. Data Integrity
+#### 6. Data Integrity
 
 - **Slot Availability**:
   - A consultation cannot be booked on a slot that is already booked.
 - **Audit Fields**:
   - `created_at` and `updated_at` track the lifecycle of consultations and slots.
+
+### Low-Bandwidth Mode Implementation
+
+All required fields to support low-bandwidth messaging :
+
+- `messages.message_type` supports text, voice, image, and file messages.
+- `messages.delivery_status` tracks message lifecycle (`sent`, `delivered`, `read`).
+- `consultations.mode` specifies whether the consultation is audio, video, or chat.
+
+#### Implementation Plan
+
+The store-and-forward asynchronous messaging will be handled in the backend and client:
+
+1. **Client-Side**
+   - Detect network connectivity.
+   - Queue messages locally if offline.
+   - Retry sending queued messages when connection is restored.
+
+2. **Backend**
+   - Accept messages at any time and save in `messages` table.
+   - Update `delivery_status` appropriately.
+
+#### Benefits
+- Supports asynchronous communication in low-bandwidth environments.
+- Maintains full message history and delivery tracking.
+
