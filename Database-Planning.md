@@ -34,3 +34,55 @@ For the HealthPal platform, we decided to implement a custom messaging system to
 - Learning opportunity to implement real-time features.
 - Avoid reliance on third-party services such as Firebase, which may add complexity or cost.
 - Flexibility to customize features according to project needs.
+
+
+### Consultation Handling Workflow
+
+how consultations are scheduled, managed, and completed between patients and doctors?
+
+## 1. Consultation Slots
+
+- Doctors create available slots in the system (`consultation_slots` table) with:
+  - `start_datetime` and `end_datetime`
+  - `is_booked` flag (default `false`)  
+- Each slot represents a potential time for a patient to book a consultation.
+
+## 2. Booking a Consultation
+
+
+1. Patient views available slots for a doctor.
+2. Patient selects a slot and requests a consultation.
+3. The system:
+   - Links the consultation to the selected slot (`consultation_slot_id` in `consultations` table)
+   - Marks the slot as `is_booked = true`
+   - Creates a consultation record with status `pending`.
+
+## 3. Doctor Confirmation...+63
+
+- Doctor reviews pending consultations.
+
+- Doctor can:
+  - **Confirm** the consultation → status changes to `confirmed`
+  - **Cancel** the consultation → status changes to `cancelled` and slot becomes available again
+
+## 4. During Consultation
+
+- Mode of consultation is specified (`video`, `audio`, or `chat`) when booking.
+- Messages can be exchanged in real-time via the `messages` table, linking:
+  - `sender_id` (patient or doctor)  
+  - `receiver_id`  
+  - `consultation_id`  
+
+## 5. Completion
+
+- After the consultation:
+  - Doctor or system marks the consultation as `completed`.
+  - Notes can be added for reference.
+  - The slot remains linked to the consultation for historical tracking.
+
+## 6. Data Integrity
+
+- **Slot Availability**:
+  - A consultation cannot be booked on a slot that is already booked.
+- **Audit Fields**:
+  - `created_at` and `updated_at` track the lifecycle of consultations and slots.
