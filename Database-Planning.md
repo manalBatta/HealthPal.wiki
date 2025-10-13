@@ -157,3 +157,126 @@ This document describes how doctor-generated treatment requests (notes, prescrip
 - Each `treatment_requests` record must be linked to a valid **doctor** and **patient**.
 - Optional linkage to a consultation ensures context without restricting general-purpose use.
 - The system tracks all stages: creation, donation, patient fulfillment, doctor review, and archiving.
+
+### 💊 treatment_requests
+
+This table stores all treatment-related requests for patients, including **internal doctor instructions** (notes, prescriptions, attachments) and **sponsorship/donation requests** for specific medical treatments. It unifies the Rocheta concept with optional funding features.
+
+| Column | Description |
+|--------|-------------|
+| `id` | Primary key of the request. |
+| `consultation_id` | Optional link to the consultation that generated this request. |
+| `doctor_id` | The doctor who created the request. |
+| `patient_id` | The patient for whom the request is created. |
+| `treatment_type` | Type of request: `note`, `prescription`, `attachment` for internal requests; `surgery`, `cancer_treatment`, `dialysis`, `rehabilitation` for sponsorship requests. |
+| `content` | Main text or instructions for the request (notes, prescriptions, or medical justification). |
+| `medicine_name` | Name of prescribed medicine (for prescriptions only). |
+| `dosage` | Dosage information for prescribed medicine. |
+| `frequency` | How often the medicine should be taken. |
+| `duration` | How long the medicine should be taken. |
+| `attachment_type` | Type of attachment (`image`, `lab_result`, `other`) if the request includes a file. |
+| `file_url` | Link to the uploaded attachment. |
+| `description` | Optional description or caption for attachments. |
+| `sponsered` | Boolean indicating if this request is intended for sponsorship/donation. |
+| `goal_amount` | Total amount required for the sponsorship/donation (optional). |
+| `raised_amount` | Amount already collected for the sponsorship/donation. |
+| `status` | Status of the sponsorship: `open`, `funded`, `closed`, or `cancelled`. |
+| `language` | Optional language code of the request (e.g., `en`, `ar`). |
+| `created_at` | Timestamp when the request was created. |
+| `updated_at` | Timestamp when the request was last updated. |
+
+
+### recovery_updates
+
+**Purpose:**  
+The `recovery_updates` table stores all recovery-related updates for a patient, providing a **chronological timeline of progress** after consultations, treatments, or sponsored procedures. This allows doctors and donors to track recovery, monitor the impact of donation-funded treatments, and maintain a structured historical record of notes, statuses, and attached files or images.
+
+**Key Points:**
+- Each row represents **one recovery update** (text, file, image, or status).  
+- Updates are primarily **authored by doctors**;
+- The table ensures a **historical record**, not just the current recovery status.  
+- Enables **donors and doctors** to see the impact of treatments and track outcomes transparently.  
+
+**Conclusion:**  
+This table is used for **historical tracking and transparency**, complementing the `patient_profiles` table without duplicating information.
+
+
+### 💰 Medical Sponsorship Workflow
+
+1. **Donation Fulfillment**  
+   - Once the required donation amount for a treatment request is fully collected, the patient is eligible to receive treatment.
+
+2. **Patient Visits Hospital/Pharmacy**  
+   - The patient goes to any hospital or pharmacy and presents that they have a donation.  
+   - The hospital can verify the donation by checking the patient’s profile on the HealthPal website.
+
+3. **Treatment and Verification**  
+   - After the patient receives treatment, the hospital uploads verification evidence to the platform(sponsership_verification), such as:  
+     - Receipt of treatment  
+     - Optional patient acknowledgement  
+
+4. **Fund Transfer**  
+   - Once the verification is approved by the platform, the donated money is transferred to the hospital or pharmacy to cover the patient’s treatment.
+
+## Feature 3: Medication & Equipment Coordination
+
+**Purpose:**  
+This feature allows patients to request critical medicines and medical equipment, while enabling NGOs, volunteers, hospitals, and pharmacies to fulfill these requests efficiently. It also maintains a real-time inventory system to track all available items.
+
+---
+
+### Sub-Features
+
+1. **Medicine & Equipment Requests**  
+   - Patients can request medicines or medical equipment like wheelchairs, oxygen tanks, or dialysis machines.  
+   - Each request specifies the item, quantity needed, and delivery location.  
+   - Requests are stored in the `medicine_requests` table.  
+
+2. **Inventory Management**  
+   - All medicines and equipment donated by NGOs, volunteers, or hospitals are tracked.  
+   - Inventory items include information about:  
+     - Quantity available  
+     - Condition (for equipment)  
+     - Expiry date (for medicines)  
+     - Source (NGO, volunteer, hospital, or pharmacy)  
+
+3. **Crowdsourced Inventory**  
+   - Pharmacies, hospitals, and private donors can list surplus items for distribution.  
+   - Items added by different sources are visible in the inventory system and can be assigned to requests.  
+
+---
+
+### Workflow
+
+1. Patient submits a medicine or equipment request.  
+2. System automatically checks inventory availability:  
+   - If enough quantity exists → request status set to `available`  
+   - If insufficient quantity → request status set to `unavailable`  
+3. Available requests are displayed on the **source dashboard**:  
+   - Each NGO, volunteer, hospital, or pharmacy sees requests for items they have in their inventory.  
+4. Source actions:  
+   - **Accept** → request status updated to `in_progress` and source commits to delivery  
+   - **Reject** → request status updated to `rejected`; another source may fulfill it  
+5. Delivery:  
+   - Source delivers the item to the patient  
+   - Upon delivery, request status is updated to `fulfilled`  
+6. Feedback & tracking:  
+   - Patient can optionally provide feedback  
+   - Inventory is updated to reflect the fulfilled request  
+
+---
+
+### Database Considerations
+
+- **Inventory Tables**: Track item details, quantity, condition, and source.  
+- **Requests Table**: Track patient requests, assigned source, status, and fulfillment history.  
+
+---
+
+### Benefits
+
+- Efficient coordination between patients and multiple sources.  
+- Real-time tracking of inventory and requests.  
+- Transparent fulfillment workflow ensuring accountability.  
+- Supports both medicine and equipment management in one integrated system.
+
