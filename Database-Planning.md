@@ -280,3 +280,149 @@ This feature allows patients to request critical medicines and medical equipment
 - Transparent fulfillment workflow ensuring accountability.  
 - Supports both medicine and equipment management in one integrated system.
 
+
+
+## Feature 4: Health Education & Public Health Alerts
+
+### Overview
+This feature enables verified hospitals, NGOs, and doctors to share **educational health content**, **public alerts**, and **community workshops** through the platform.  
+It aims to improve public awareness, encourage preventive care, and deliver localized health guidance in Arabic.
+
+The feature consists of three main modules:
+1. **Localized Health Guides** – Informational articles and visual guides.
+2. **Public Health Alerts** – Urgent updates about health risks or important community health notices.
+3. **Workshops & Webinars** – Events hosted online or locally to raise health awareness.
+
+---
+
+### Implementation Overview
+
+#### 1. Health Guides
+- **Purpose:** Provide simplified  educational materials (first aid, chronic illness management, nutrition, maternal care, etc.).  
+- **Publishing Flow:**
+  1. Hospitals, doctors, or NGOs submit a new health guide.
+  2. The system stores the guide as **pending**.
+  3. **Admin approval** is required before it becomes public.
+  4. Once approved, the guide is visible to all users in the *Health Education* section.
+
+- **Database Table:** `health_guides`
+```sql
+Table health_guides {
+  id int [pk, increment]
+  title varchar
+  category enum('first_aid', 'chronic_illness', 'nutrition', 'maternal_care', 'mental_health', 'other')
+  description text
+  media_url varchar [null]         // image, infographic, or video link
+  language varchar [default: 'ar'] // usually Arabic
+  created_by int [ref: > users.id] // doctor, NGO, or admin
+  approved bool [default: false]
+  approved_by int [ref: > users.id, null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+
+###2. Public Health Alerts
+
+- **Purpose:** Deliver real-time updates about disease outbreaks, environmental alerts, or urgent health needs.
+
+- **Publishing Flow:**
+
+1-Hospitals, NGOs, or doctors create an alert.
+
+2-Alert requires admin approval before broadcast.
+
+3-Once approved, alerts appear in the app’s Health Alerts section and trigger notifications to users in the affected area.
+
+- **Database Table:** `health_alerts`
+```sql
+Table public_health_alerts {
+  id int [pk, increment]
+  title varchar
+  message text
+  alert_type enum('disease_outbreak', 'air_quality', 'urgent_need', 'general')
+  severity enum('low', 'moderate', 'high', 'critical')
+  country varchar [null]
+  city varchar [null]            // e.g., Nablus, Ramallah
+  published_by int [ref: > users.id] // hospital or admin
+  is_active bool [default: true]
+  created_at timestamp
+  expires_at timestamp [null]
+}
+
+
+###3. Workshops & Webinars
+
+- **Purpose:** Facilitate health awareness sessions hosted online or in local centers.
+
+- **Publishing Flow:**
+
+1-Authorized users (NGOs, hospitals, or doctors) create a workshop request.
+
+2-Admin reviews and approves the event details.
+
+3-Once approved, it becomes publicly visible, and users can join or register.
+
+- **Database Table:** `workshops `
+```sql
+Table workshops {
+  id int [pk, increment]
+  title varchar
+  description text
+  date datetime
+  duration int [note: 'Duration in minutes']
+  location varchar [note: 'Online link or physical address']
+  host_id int [ref: > users.id]
+  status enum('pending', 'approved', 'rejected') [default: 'pending']
+  created_at datetime
+  updated_at datetime
+}
+
+### Permissions vs Verification
+
+HealthPal allows hospitals, NGOs, and doctors to submit content while maintaining credibility through a verification badge system.
+
+#### 1. Permissions
+- All hospitals, NGOs, and doctors can submit health guides, alerts, or workshops.
+
+### Verified Badge System
+
+HealthPal uses a verified badge to indicate trusted hospitals, NGOs, and doctors. The badge ensures credibility while allowing unverified organizations to submit content.
+
+ 1. Verification Request
+- When an organization (hospital, NGO, or doctor) registers, they can **optionally request verification**.
+- The system flags them as `verification_requested = true`.
+- fields in the `users` table:
+```sql
+verification_status enum('none','requested','verified','rejected') [default: 'none']
+verification_requested_at timestamp [null]
+verified_at timestamp [null]
+
+2. Admin Review
+
+Admin reviews the submitted organization’s credentials:
+
+Official documents, licenses, registration numbers, or proof of identity.
+
+Optionally cross-check via website, email, or direct contact.
+
+Admin updates the verification_status to:
+
+verified → organization receives a badge
+
+rejected → organization is notified and can reapply later
+
+3. Badge Display
+
+Verified organizations show a badge next to their name on:
+
+Health guides
+
+Alerts
+
+Workshops/Webinars
+
+Profile page
+
+Users can visually distinguish trusted sources from unverified ones.
+
