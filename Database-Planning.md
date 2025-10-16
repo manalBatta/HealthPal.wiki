@@ -426,3 +426,92 @@ Profile page
 
 Users can visually distinguish trusted sources from unverified ones.
 
+## Mental Health & Trauma Support
+
+HealthPal provides dedicated mental health support through **private consultations** and **support groups**. This feature is designed to assist patients dealing with trauma, PTSD, grief, chronic illness, disability, and other mental health challenges.
+
+---
+
+### 1. Mental Health Consultations
+
+**Description:**  
+Private one-on-one sessions between a patient and a therapist (doctor with `specialty = 'mental_health'`). These consultations are separate from support groups and focus on individualized care.
+
+**Database Tables Involved:**
+- `consultations` – stores general consultation details
+- `mental_health_consultations` – stores mental health-specific details linked one-to-one with a consultation
+- `consultation_slots` – used to schedule sessions
+
+**Key Fields in `mental_health_consultations`:**
+- `consultation_id` – reference to the main consultation
+- `trauma_type` – type of trauma (e.g., war_trauma, loss, childhood, stress)
+- `severity_level` – severity of the condition (mild, moderate, severe, critical)
+- `anonymity` – whether the session should remain anonymous
+- `age_group` – patient age group (child, teen, adult, senior)
+- `group_support` – indicates if the patient is participating in support groups
+- `session_focus` – main focus of the session
+- `follow_up_required` – whether follow-up sessions are needed
+- `follow_up_notes` – optional notes for follow-up guidance
+
+**Features:**
+- Private and secure sessions
+- Scheduled via `consultation_slots`
+- Optional follow-ups for ongoing care
+- Therapist notes stored in `mental_health_consultations.notes` for session summary
+
+---
+
+### 2. Support Groups
+
+**Description:**  
+Moderated group sessions where multiple patients can interact and receive guidance from a therapist. Designed for peer support, community healing, and therapy extension.
+
+**Database Tables Involved:**
+- `support_groups` – stores group info (title, topic, mode, location, moderator)
+- `support_group_messages` – stores messages sent within the group
+- `users` – links patients and therapists
+
+**Key Features:**
+- Online or in-person meetings
+- Max members controlled (`max_members`)
+- Moderation by a therapist or admin (`moderator_id`)
+- Group messaging for discussion and peer support
+
+**Group Messaging Table (`support_group_messages`) Fields:**
+- `group_id` – reference to the support group
+- `sender_id` – who sent the message
+- `message_text` – the message content
+- `created_at` – timestamp
+
+---
+
+### 3. Anonymous Therapy Chat
+
+**Description:**  
+A real-time, on-demand one-on-one chat session between a therapist and a patient. The patient is assigned a system-generated pseudonym for privacy.
+
+**Database Tables Involved:**
+- `anonymous_sessions` – stores session metadata
+- `anonymous_messages` – stores chat messages
+
+**Key Fields:**
+- `anonymous_sessions.session_token` – unique identifier for the session
+- `pseudo_patient_name` – anonymized patient name
+- `active` – session status
+- `anonymous_messages.sender_role` – therapist or patient
+- `message_text` – content of each message
+
+**Features:**
+- Instant access without pre-scheduling
+- Full privacy with pseudonyms
+- Real-time messaging between patient and therapist
+
+---
+
+### Summary
+
+- **Private mental health consultations:** scheduled, one-on-one, secure  
+- **Support groups:** optional, peer-supported, moderated, online or in-person  
+- **Anonymous therapy chat:** real-time, on-demand, fully private  
+
+This separation ensures patient privacy while still providing community support and flexible access to mental health services.
