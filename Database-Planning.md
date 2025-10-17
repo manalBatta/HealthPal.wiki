@@ -158,7 +158,7 @@ This document describes how doctor-generated treatment requests (notes, prescrip
 - Optional linkage to a consultation ensures context without restricting general-purpose use.
 - The system tracks all stages: creation, donation, patient fulfillment, doctor review, and archiving.
 
-### 💊 treatment_requests
+###  treatment_requests
 
 This table stores all treatment-related requests for patients, including **internal doctor instructions** (notes, prescriptions, attachments) and **sponsorship/donation requests** for specific medical treatments. It unifies the Rocheta concept with optional funding features.
 
@@ -201,7 +201,7 @@ The `recovery_updates` table stores all recovery-related updates for a patient, 
 This table is used for **historical tracking and transparency**, complementing the `patient_profiles` table without duplicating information.
 
 
-### 💰 Medical Sponsorship Workflow
+###  Medical Sponsorship Workflow
 
 1. **Donation Fulfillment**  
    - Once the required donation amount for a treatment request is fully collected, the patient is eligible to receive treatment.
