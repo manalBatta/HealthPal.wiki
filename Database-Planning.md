@@ -1,5 +1,5 @@
-#Introduction
-** In this page we include all dissisons that we disscused and chose in the database implementation you can also find a full documentation of some features schema here. I can confidently say any question you have about the schema I answered it here!!**
+# Introduction
+ **In this page we include all dissisons that we disscused and chose in the database implementation you can also find a full documentation of some features schema here. I can confidently say any question you have about the schema I answered it here!!**
 
 ### Inclusion of `specialty` in the `consultations` Table
 
