@@ -306,7 +306,6 @@ The feature consists of three main modules:
   4. Once approved, the guide is visible to all users in the *Health Education* section.
 
 - **Database Table:** `health_guides`
-```sql
 Table health_guides {
   id int [pk, increment]
   title varchar
@@ -335,7 +334,6 @@ Table health_guides {
 3-Once approved, alerts appear in the app’s Health Alerts section and trigger notifications to users in the affected area.
 
 - **Database Table:** `health_alerts`
-```sql
 Table public_health_alerts {
   id int [pk, increment]
   title varchar
@@ -364,7 +362,6 @@ Table public_health_alerts {
 3-Once approved, it becomes publicly visible, and users can join or register.
 
 - **Database Table:** `workshops `
-```sql
 Table workshops {
   id int [pk, increment]
   title varchar
@@ -393,7 +390,6 @@ HealthPal uses a verified badge to indicate trusted hospitals, NGOs, and doctors
 - When an organization (hospital, NGO, or doctor) registers, they can **optionally request verification**.
 - The system flags them as `verification_requested = true`.
 - fields in the `users` table:
-```sql
 verification_status enum('none','requested','verified','rejected') [default: 'none']
 verification_requested_at timestamp [null]
 verified_at timestamp [null]
@@ -534,7 +530,6 @@ Surgical Mission Tracker: Announce and manage specialist visits and surgery camp
 1. missions
 
 Stores information about each NGO medical mission or outreach program.
-```sql
 Table missions {
   id int [pk, increment]
   title varchar
@@ -566,7 +561,6 @@ Patients can register using the mission_registrations table.
 2. mission_registrations
 
 Tracks patient participation in medical missions.
-```sql
 Table mission_registrations {
   id int [pk, increment]
   mission_id int [ref: > missions.id]
@@ -587,7 +581,6 @@ Registration closes automatically based on the mission’s registration_expirati
 **3. surgical_missions**
 
 Used to manage surgical or specialist medical missions — no registration required.
-```sql
 Table surgical_missions {
   id int [pk, increment]
   title varchar
