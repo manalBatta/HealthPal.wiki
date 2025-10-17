@@ -515,3 +515,98 @@ A real-time, on-demand one-on-one chat session between a therapist and a patient
 - **Anonymous therapy chat:** real-time, on-demand, fully private  
 
 This separation ensures patient privacy while still providing community support and flexible access to mental health services.
+
+
+##Partnerships with NGOs & Medical Missions
+
+This feature manages collaborations with verified NGOs, international medical teams, and local hospitals.
+It enables coordinated missions, mobile clinics, and surgical camps to deliver care in underserved areas.
+
+**Purpose:**
+
+Verified NGO Network: Connect verified NGOs and hospitals conducting fieldwork or medical aid programs.
+
+Mission Scheduling: Allow international and local doctors to organize missions and enable patients to register in advance.
+
+Surgical Mission Tracker: Announce and manage specialist visits and surgery camps — helping local communities get notified and access care.
+
+**Database Schema**
+1. missions
+
+Stores information about each NGO medical mission or outreach program.
+```sql
+Table missions {
+  id int [pk, increment]
+  title varchar
+  description text
+  doctor_id int [ref: > users.id]
+  ngo_id int [ref: > users.id]
+  location varchar
+  start_datetime datetime
+  end_datetime datetime
+  registration_expiration datetime
+  slots_available int
+  slots_filled int [default: 0]
+  status enum('upcoming','ongoing','completed','cancelled') [default: 'upcoming']
+  created_at timestamp
+  updated_at timestamp
+}
+
+
+**Description:**
+
+Each mission is led by a doctor and organized by an NGO (both stored in the users table).
+
+registration_expiration defines when signups close.
+
+slots_available and slots_filled manage participation limits.
+
+Patients can register using the mission_registrations table.
+
+2. mission_registrations
+
+Tracks patient participation in medical missions.
+```sql
+Table mission_registrations {
+  id int [pk, increment]
+  mission_id int [ref: > missions.id]
+  patient_id int [ref: > users.id]
+  registered_at timestamp
+  attended bool [default: false]
+}
+
+
+**Description:**
+
+Patients can register for upcoming missions.
+
+attended indicates whether the patient actually attended the mission.
+
+Registration closes automatically based on the mission’s registration_expiration.
+
+**3. surgical_missions**
+
+Used to manage surgical or specialist medical missions — no registration required.
+```sql
+Table surgical_missions {
+  id int [pk, increment]
+  title varchar
+  description text
+  doctor_id int [ref: > users.id]
+  ngo_id int [ref: > users.id]
+  location varchar
+  start_datetime datetime
+  end_datetime datetime
+  status enum('upcoming','ongoing','completed','cancelled') [default: 'upcoming']
+  created_at timestamp
+  updated_at timestamp
+}
+
+
+**Description:**
+
+Designed for surgical camps or specialist visits.
+
+Unlike normal missions, patients do not register — doctors triage and select cases on-site.
+
+These missions can later integrate with the notification system to alert communities.
